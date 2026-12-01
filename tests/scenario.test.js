@@ -241,3 +241,69 @@ test('definition validation does not accept inherited step names', () => {
   });
   assert.throws(() => new ScenarioEngine().register(invalid), /no initial step/);
 });
+
+test('startById launches a registered scenario by id', async () => {
+  const flow = defineScenario()({
+    id: 'greeting',
+    initialStep: 'ask',
+    createData: () => ({ asked: false }),
+    steps: {
+      ask: ({ ctx }) => {
+        ctx.prompt = 'ask';
+        return transition.goto('read');
+      },
+      read: () => transition.complete(),
+    },
+  });
+  const { scenarios, run, store } = createRuntime();
+  scenarios.register(flow);
+
+  assert.ok(scenarios.has('greeting'));
+  assert.equal(scenarios.get('greeting')?.id, 'greeting');
+  assert.deepEqual(scenarios.ids(), ['greeting']);
+
+  const ctx = { key: 'user' };
+  await run(ctx, () => ctx.scenario.startById('greeting'));
+  assert.equal(ctx.prompt, 'ask');
+  assert.equal(store.get('user').scenario.step, 'read');
+
+  await assert.rejects(
+    run({ key: 'other' }, () => ctx.scenario.startById('missing')),
+    /is not registered/,
+  );
+});
+
+test('switchTo cancels the active scenario and starts another one', async () => {
+  const first = defineScenario()({
+    id: 'first',
+    initialStep: 'only',
+    createData: () => ({ name: 'first' }),
+    steps: { only: () => transition.stay() },
+  });
+  const second = defineScenario()({
+    id: 'second',
+    initialStep: 'only',
+    createData: () => ({ name: 'second' }),
+    steps: { only: () => transition.stay() },
+  });
+  const switcher = defineScenario()({
+    id: 'switcher',
+    initialStep: 'only',
+    createData: () => ({ name: 'first' }),
+    steps: {
+      only: async ({ ctx }) => {
+        await ctx.scenario.switchTo('second');
+        return transition.stay();
+      },
+    },
+  });
+  const { scenarios, run, store } = createRuntime();
+  scenarios.register(switcher);
+  scenarios.register(second);
+
+  const ctx = { key: 'user' };
+  await run(ctx, () => ctx.scenario.start(switcher));
+  // Переход исходного шага не должен перезаписать запущенный через switchTo сценарий.
+  assert.equal(store.get('user').scenario.id, 'second');
+  assert.deepEqual(store.get('user').scenario.data, { name: 'second' });
+});
