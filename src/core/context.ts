@@ -4,7 +4,7 @@ import {
   AnswerOnCallbackExtra,
   BotInfo,
   BotStartedUpdate,
-  Chat, ChatAdmin,
+  Chat, ChatAdmin, ChatMember,
   EditMessageExtra,
   FilteredUpdate,
   GetMessagesExtra,
@@ -245,6 +245,18 @@ export class Context<U extends Update = Update> {
   async answerOnCallback(extra: AnswerOnCallbackExtra) {
     this.assert(this.callback, 'answerOnCallback');
     return this.api.answerOnCallback(this.callback.callback_id, extra);
+  }
+
+  /**
+   * Возвращает пользователя с аватаркой (UserWithPhoto): avatar_url, full_avatar_url, description.
+   * Берётся из участников текущего чата; работает только там, где есть chatId.
+   */
+  async getUserProfile(userId?: number): Promise<ChatMember | undefined> {
+    this.assert(this.chatId, 'getUserProfile');
+    const id = userId ?? this.user?.user_id;
+    this.assert(id, 'getUserProfile');
+    const { members } = await this.api.getChatMembers(this.chatId, { user_ids: [id] });
+    return members.find((member) => member.user_id === id);
   }
 
   async getChatMembership() {
