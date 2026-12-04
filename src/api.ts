@@ -274,7 +274,7 @@ export class Api {
     extra: EditCommentExtra,
   ) => {
     return this.raw.comments.edit({
-      message_id, text, comment_id, ...extra,
+      messageId: message_id, text, comment_id, ...extra,
     });
   };
 

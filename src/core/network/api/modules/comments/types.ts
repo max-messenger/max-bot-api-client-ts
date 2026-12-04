@@ -55,13 +55,13 @@ export type SendCommentResponse = {
 };
 
 export type EditCommentDTO = {
+  path: CommentDTOPath,
   query: {
     comment_id: string;
-    message_id: string;
   },
   body: CommentDTOBody
 };
-export type EditCommentExtra = Omit<FlattenReq<EditCommentDTO>, 'message_id' | 'text' | 'comment_id'>;
+export type EditCommentExtra = Omit<FlattenReq<EditCommentDTO>, 'messageId' | 'text' | 'comment_id'>;
 export type EditCommentResponse = ActionResponse;
 
 export type DeleteCommentDTO = {

@@ -87,3 +87,28 @@ test('getVideoInfo substitutes video token into the request path', async () => {
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], 'https://example.test/api/videos/video-token-123');
 });
+
+test('editComment substitutes messageId into the path and keeps comment_id in query', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const bot = new Bot('token', {
+    clientOptions: {
+      baseUrl: 'https://example.test/api/',
+      fetch: customFetch,
+    },
+  });
+
+  await bot.api.editComment('msg-42', 'comm-7', 'updated text');
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'https://example.test/api/messages/msg-42/comments?comment_id=comm-7');
+  assert.equal(calls[0][1].method, 'PUT');
+  assert.deepEqual(JSON.parse(calls[0][1].body), { text: 'updated text' });
+});
