@@ -27,6 +27,7 @@ export type VideoAttachment = {
 export type AudioAttachment = {
   type: 'audio';
   payload: MediaPayload;
+  transcription?: string | null;
 };
 
 export type FileAttachment = {
