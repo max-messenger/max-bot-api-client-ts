@@ -112,3 +112,29 @@ test('editComment substitutes messageId into the path and keeps comment_id in qu
   assert.equal(calls[0][1].method, 'PUT');
   assert.deepEqual(JSON.parse(calls[0][1].body), { text: 'updated text' });
 });
+
+test('sendAction passes the mark_seen action to the request body', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const bot = new Bot('token', {
+    clientOptions: {
+      baseUrl: 'https://example.test/api/',
+      fetch: customFetch,
+    },
+  });
+
+  await bot.api.sendAction(10, 'mark_seen');
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'https://example.test/api/chats/10/actions');
+  assert.equal(calls[0][1].method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0][1].body), { action: 'mark_seen' });
+});
+

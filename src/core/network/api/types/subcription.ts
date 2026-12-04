@@ -1,5 +1,5 @@
 import { SubscriptionDTO } from '../modules';
-import { ChatPermissions } from './chat';
+import { ChatAdminPermission } from './chat';
 import { Message } from './message';
 import { User, UserLocale } from './user';
 
@@ -42,7 +42,7 @@ export type BotAdminPermissionsChangedUpdate = MakeUpdate<'bot_admin_permissions
   bot_id: number;
   is_channel: boolean;
   is_admin: boolean;
-  permissions?: ChatPermissions[] | null;
+  permissions?: ChatAdminPermission[] | null;
 }>;
 
 export type ChatTitleChangedUpdate = MakeUpdate<'chat_title_changed', {

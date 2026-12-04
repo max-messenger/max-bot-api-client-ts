@@ -3,7 +3,7 @@ import { UserWithPhoto } from './user';
 
 export type ChatType = 'dialog' | 'chat' | 'channel';
 
-export type ChatStatus = 'active' | 'removed' | 'left' | 'closed';
+export type ChatStatus = 'active' | 'removed' | 'left' | 'closed' | 'suspended';
 
 export type Chat = {
   chat_id: number;
@@ -30,32 +30,35 @@ export type Chat = {
   pinned_message?: Message | null;
 };
 
-export type SenderAction = 'typing_on' | 'sending_photo' | 'sending_video' | 'sending_audio' | 'sending_file';
+export type SenderAction = 'typing_on' | 'sending_photo' | 'sending_video' | 'sending_audio' | 'sending_file' | 'mark_seen';
 
-export type ChatPermissions =
+export type ChatAdminPermission =
   | 'read_all_messages'
   | 'add_remove_members'
   | 'add_admins'
   | 'change_chat_info'
   | 'pin_message'
-  | 'write'
-  | 'can_call'
   | 'edit_link'
-  | 'post_edit_delete_message'
-  | 'edit_message'
-  | 'delete_message'
+  | 'write'
   | 'edit'
-  | 'delete';
+  | 'delete'
+  | 'can_call'
+  | 'view_stats';
+
+/**
+ * @deprecated Используйте `ChatAdminPermission` — имя совпадает со схемой Bot API.
+ */
+export type ChatPermissions = ChatAdminPermission;
 
 export type ChatMember = UserWithPhoto & {
   last_access_time: number;
   is_owner: boolean;
   is_admin: boolean;
   join_time: number;
-  permissions: ChatPermissions[] | null;
+  permissions: ChatAdminPermission[] | null;
   alias?: string;
 };
 
 export type ChatAdmin = Pick<UserWithPhoto, 'user_id'> & Pick<ChatMember, 'alias'> & {
-  permissions: ChatPermissions[];
+  permissions: ChatAdminPermission[];
 }
