@@ -57,3 +57,33 @@ test('Bot passes custom fetch from client options to API calls', async () => {
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], 'https://example.test/api/me');
 });
+
+test('getVideoInfo substitutes video token into the request path', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response(JSON.stringify({
+      token: 'video-token-123',
+      urls: { hls: 'https://cdn.example.test/hls' },
+      width: 1920,
+      height: 1080,
+      duration: 60,
+    }), {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const bot = new Bot('token', {
+    clientOptions: {
+      baseUrl: 'https://example.test/api/',
+      fetch: customFetch,
+    },
+  });
+
+  const details = await bot.api.getVideoInfo('video-token-123');
+
+  assert.equal(details.token, 'video-token-123');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'https://example.test/api/videos/video-token-123');
+});

@@ -81,7 +81,7 @@ export type PhotoAttachmentPayload = {
 }
 
 export type GetVideoInfoDTO = {
-  query: {
+  path: {
     video_token: string;
   }
 }

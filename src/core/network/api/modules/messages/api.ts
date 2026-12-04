@@ -93,9 +93,9 @@ export class MessagesApi extends BaseApi {
     });
   };
 
-  getVideoInfo = async ({ ...query }: FlattenReq<GetVideoInfoDTO>): Promise<GetVideoInfoResponse> => {
+  getVideoInfo = async ({ video_token }: FlattenReq<GetVideoInfoDTO>): Promise<GetVideoInfoResponse> => {
     return this._get('videos/{video_token}', {
-      query,
+      path: { video_token },
     });
   };
 
