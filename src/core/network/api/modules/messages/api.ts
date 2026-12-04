@@ -99,9 +99,9 @@ export class MessagesApi extends BaseApi {
     });
   };
 
-  answerOnCallback = async ({ callback_id, ...body }: FlattenReq<AnswerOnCallbackDTO>) => {
+  answerOnCallback = async ({ callback_id, disable_link_preview, ...body }: FlattenReq<AnswerOnCallbackDTO>) => {
     return this._post('answers', {
-      query: { callback_id },
+      query: { callback_id, disable_link_preview },
       body,
     });
   };

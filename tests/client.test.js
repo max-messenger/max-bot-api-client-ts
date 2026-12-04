@@ -138,3 +138,55 @@ test('sendAction passes the mark_seen action to the request body', async () => {
   assert.deepEqual(JSON.parse(calls[0][1].body), { action: 'mark_seen' });
 });
 
+
+test('getMessages passes before and after as query parameters', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response(JSON.stringify({ messages: [] }), {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const bot = new Bot('token', {
+    clientOptions: {
+      baseUrl: 'https://example.test/api/',
+      fetch: customFetch,
+    },
+  });
+
+  await bot.api.getMessages(10, { before: 1000, after: 500 });
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'https://example.test/api/messages?chat_id=10&before=1000&after=500');
+  assert.equal(calls[0][1].method, 'GET');
+});
+
+test('answerOnCallback passes disable_link_preview in query, not in body', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const bot = new Bot('token', {
+    clientOptions: {
+      baseUrl: 'https://example.test/api/',
+      fetch: customFetch,
+    },
+  });
+
+  await bot.api.answerOnCallback('cb-1', {
+    message: { text: 'hi' },
+    disable_link_preview: true,
+  });
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'https://example.test/api/answers?callback_id=cb-1&disable_link_preview=true');
+  assert.equal(calls[0][1].method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0][1].body), { message: { text: 'hi' } });
+});
