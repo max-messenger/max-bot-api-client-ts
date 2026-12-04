@@ -1,4 +1,5 @@
 import { SubscriptionDTO } from '../modules';
+import { ChatPermissions } from './chat';
 import { Message } from './message';
 import { User, UserLocale } from './user';
 
@@ -33,6 +34,15 @@ export type BotRemovedUpdate = MakeUpdate<'bot_removed', {
   chat_id: number;
   user: User;
   is_channel: boolean;
+}>;
+
+export type BotAdminPermissionsChangedUpdate = MakeUpdate<'bot_admin_permissions_changed', {
+  chat_id: number;
+  user_id: number;
+  bot_id: number;
+  is_channel: boolean;
+  is_admin: boolean;
+  permissions?: ChatPermissions[] | null;
 }>;
 
 export type ChatTitleChangedUpdate = MakeUpdate<'chat_title_changed', {
@@ -127,6 +137,7 @@ export type Update =
   | BotStartedUpdate
   | BotStoppedUpdate
   | BotRemovedUpdate
+  | BotAdminPermissionsChangedUpdate
   | ChatTitleChangedUpdate
   | CommentCreatedUpdate
   | CommentEditedUpdate
@@ -144,6 +155,7 @@ export type Update =
 
 export type UpdateMap = {
   bot_added: BotAddedUpdate;
+  bot_admin_permissions_changed: BotAdminPermissionsChangedUpdate;
   bot_removed: BotRemovedUpdate;
   bot_started: BotStartedUpdate;
   bot_stopped: BotStoppedUpdate;
