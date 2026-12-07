@@ -11,7 +11,7 @@ export type GetUpdatesDTO = {
 
 export type GetUpdatesResponse = {
   updates: Update[];
-  marker: number;
+  marker?: number | null;
 };
 
 export type SubscribeOnUpdatesDTO = {

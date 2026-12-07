@@ -6,7 +6,7 @@ export type User = {
   last_name?: string;
   username: string | null;
   is_bot: boolean;
-  last_activity_time: number;
+  last_activity_time: number | null;
 };
 
 export type UserWithPhoto = User & {
@@ -14,7 +14,3 @@ export type UserWithPhoto = User & {
   avatar_url?: string;
   full_avatar_url?: string;
 };
-
-export const enum UserLocale {
-
-}

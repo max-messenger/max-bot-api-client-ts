@@ -18,7 +18,7 @@ export type PhotoAttachment = {
 export type VideoAttachment = {
   type: 'video';
   payload: MediaPayload;
-  thumbnail?: string | null;
+  thumbnail?: { url: string } | null;
   width?: number | null;
   height?: number | null;
   duration?: number | null;
@@ -50,9 +50,9 @@ export type StickerAttachment = {
 export type ContactAttachment = {
   type: 'contact';
   payload: {
-    vcf_info: string;
-    max_info: User;
-    hash: string;
+    vcf_info?: string | null;
+    max_info?: User | null;
+    hash?: string | null;
   }
 };
 

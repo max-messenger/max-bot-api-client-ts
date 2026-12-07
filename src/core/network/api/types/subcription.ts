@@ -1,7 +1,7 @@
 import { SubscriptionDTO } from '../modules';
 import { ChatAdminPermission } from './chat';
 import { Message } from './message';
-import { User, UserLocale } from './user';
+import { User } from './user';
 
 type MakeUpdate<Type extends string, Payload extends object> = {
   update_type: Type;
@@ -20,14 +20,14 @@ export type BotStartedUpdate = MakeUpdate<'bot_started', {
   chat_id: number;
   user: User;
   payload?: string | null;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type BotStoppedUpdate = MakeUpdate<'bot_stopped', {
   chat_id: number;
   user: User;
   payload?: string | null;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type BotRemovedUpdate = MakeUpdate<'bot_removed', {
@@ -54,26 +54,26 @@ export type ChatTitleChangedUpdate = MakeUpdate<'chat_title_changed', {
 export type DialogClearedUpdate = MakeUpdate<'dialog_cleared', {
   chat_id: number;
   user: User;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type DialogMutedUpdate = MakeUpdate<'dialog_muted', {
   chat_id: number;
   user: User;
   muted_until: number;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type DialogUnmutedUpdate = MakeUpdate<'dialog_unmuted', {
   chat_id: number;
   user: User;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type DialogRemovedUpdate = MakeUpdate<'dialog_removed', {
   chat_id: number;
   user: User;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type MessageCallbackUpdate = MakeUpdate<'message_callback', {
@@ -84,12 +84,12 @@ export type MessageCallbackUpdate = MakeUpdate<'message_callback', {
     user: User;
   }
   message?: Message | null;
-  user_locale?: UserLocale | null;
+  user_locale?: string | null;
 }>;
 
 export type MessageCreatedUpdate = MakeUpdate<'message_created', {
   message: Message;
-  user_locale?: UserLocale | null;
+  user_locale?: string | null;
 }>;
 
 export type MessageEditedUpdate = MakeUpdate<'message_edited', {

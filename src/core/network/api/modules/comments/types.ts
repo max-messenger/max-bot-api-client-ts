@@ -1,12 +1,36 @@
 import {
   ActionResponse,
-  Message,
+  MarkupElement,
   MessageLinkType,
-  MessageTextFormat
+  MessageRecipient,
+  MessageSender,
+  MessageStat,
+  MessageTextFormat,
 } from '../../types';
 import type { FlattenReq } from '../types';
 
-export type CommentMessage = Pick<Message, 'sender' | 'timestamp' | 'link' | 'body' | 'recipient'>;
+export type CommentMessageBody = {
+  mid: string;
+  seq: number;
+  text: string | null;
+  markup?: MarkupElement[] | null;
+};
+
+export type CommentLinkedMessage = {
+  type: MessageLinkType;
+  sender?: MessageSender | null;
+  chat_id?: number;
+  message: CommentMessageBody;
+};
+
+export type CommentMessage = {
+  sender?: MessageSender | null;
+  recipient: MessageRecipient;
+  timestamp: number;
+  link?: CommentLinkedMessage | null;
+  body: CommentMessageBody;
+  stat?: MessageStat | null;
+};
 type CommentDTOPath = {
   messageId: string;
 };

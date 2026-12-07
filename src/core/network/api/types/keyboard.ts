@@ -35,7 +35,7 @@ export type MessageButton = {
 export type OpenAppButton = {
   type: 'open_app';
   text: string;
-  web_app?: string | null;
+  web_app: string;
   contact_id?: number | null;
   payload?: string | null;
 };
