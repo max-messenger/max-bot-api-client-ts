@@ -113,7 +113,7 @@ export type CommentRemovedUpdate = MakeUpdate<'comment_removed', {
   message_id: string;
   chat_id: number;
   user_id: number;
-  post_id: string | null;
+  post_id: string;
 }>;
 
 export type UserAddedUpdate = MakeUpdate<'user_added', {
@@ -126,7 +126,7 @@ export type UserAddedUpdate = MakeUpdate<'user_added', {
 export type UserRemovedUpdate = MakeUpdate<'user_removed', {
   chat_id: number;
   user: User;
-  admin_id?: number | null;
+  admin_id?: number;
   is_channel: boolean;
 }>;
 

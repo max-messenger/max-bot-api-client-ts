@@ -9,8 +9,8 @@ export type Chat = {
   chat_id: number;
   type: ChatType;
   status: ChatStatus;
-  title: string | null;
-  icon: { url: string } | null;
+  title?: string | null;
+  icon?: { url: string } | null;
   last_event_time: number;
   participants_count: number;
   owner_id?: number | null;
@@ -55,8 +55,8 @@ export type ChatMember = UserWithPhoto & {
   is_owner: boolean;
   is_admin: boolean;
   join_time: number;
-  permissions: ChatAdminPermission[] | null;
-  alias?: string;
+  permissions?: ChatAdminPermission[] | null;
+  alias?: string | null;
 };
 
 export type ChatAdmin = Pick<UserWithPhoto, 'user_id'> & Pick<ChatMember, 'alias'> & {

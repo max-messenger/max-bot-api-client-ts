@@ -4,7 +4,7 @@ export type GetMyInfoResponse = BotInfo;
 
 export type EditMyCommandsDTO = {
   body: {
-    commands: BotCommand[]
+    commands?: BotCommand[]
   }
 };
 
