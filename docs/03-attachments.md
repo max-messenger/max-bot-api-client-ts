@@ -60,3 +60,34 @@ await ctx.reply('', { attachments: [location.toJson()] });
 const share = new ShareAttachment({ url: "messagePublicUrl", token: "attachmentToken" });
 await ctx.reply('', { attachments: [share.toJson()] });
 ```
+
+## Чтение вложений из полученных сообщений
+
+Входящие вложения доступны в теле сообщения — `ctx.message.body.attachments`. Для популярных типов в `Context` есть готовые хелперы:
+
+```typescript
+bot.on('message_created', (ctx) => {
+  // Контакт из VCF-вложения (request_contact)
+  const contact = ctx.contactInfo; // { tel?, fullName? } или undefined
+
+  // Геолокация (request_geo_location)
+  const location = ctx.location; // { latitude, longitude } или undefined
+
+  // Стикер
+  const sticker = ctx.sticker; // { width, height, url, code } или undefined
+});
+```
+
+У аудиовложений может быть доступна транскрипция — распознанный текст голосового сообщения:
+
+```typescript
+bot.on('message_created', (ctx) => {
+  const audio = ctx.message?.body.attachments?.find((a) => a.type === 'audio');
+  if (audio?.type === 'audio' && audio.transcription) {
+    console.log('Транскрипция:', audio.transcription);
+  }
+});
+```
+
+> ℹ️ Транскрипция доступна не для всех аудиовложений: обрабатывайте `transcription` равное `null` или `undefined`.
+

@@ -190,3 +190,30 @@ test('answerOnCallback passes disable_link_preview in query, not in body', async
   assert.equal(calls[0][1].method, 'POST');
   assert.deepEqual(JSON.parse(calls[0][1].body), { message: { text: 'hi' } });
 });
+
+test('query parameters keep false values and drop only null and undefined', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const client = createClient('token', {
+    baseUrl: 'https://example.test/api/',
+    fetch: customFetch,
+  });
+
+  await client.call({
+    method: 'chats/{chat_id}',
+    options: {
+      method: 'PATCH',
+      path: { chat_id: 123 },
+      query: { notify: false, skipped: null },
+    },
+  });
+
+  assert.equal(calls[0][0], 'https://example.test/api/chats/123?notify=false');
+});

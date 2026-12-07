@@ -39,18 +39,39 @@ button.requestGeoLocation(text: string, extra?: { quick?: boolean });
 ```
 Добавляет кнопку запроса геолокации. При нажатии на неё боту будет отправлено сообщение с геолокацией, которую укажет пользователь.
 
-#### Chat
-```typescript
-button.chat(text: string, chatTitle: string, extra?: { 
-  chat_description?: string | null;
-  start_payload?: string | null;
-  uuid?: string | null; 
-});
-```
-Добавляет кнопку создания чата. При нажатии на неё будет создан новый чат с ботом и пользователем.
-
 #### OpenApp
 ```typescript
 button.openApp(text: string, webApp: string, contactId?: number, payload?: string);
 ```
 Добавляет кнопку для запуска мини-приложения. При нажатии на неё откроется окно с мини-приложением бота, ссылка на которого указана в параметре webApp.
+
+## Обработка нажатий
+
+При нажатии на callback-кнопку сервер Max отправляет обновление `message_callback`. Подпишитесь на него с помощью `bot.action` — обработчик сработает при совпадении `payload` кнопки:
+
+```typescript
+bot.action('color:default', async (ctx) => {
+  // payload нажатой кнопки доступен через ctx.callback
+  console.log(ctx.callback?.payload);
+});
+```
+
+## Ответ на нажатие
+
+Метод `ctx.answerOnCallback` отправляет ответ на нажатие: обновлённое сообщение с кнопкой и/или одноразовое уведомление для пользователя:
+
+```typescript
+bot.action('color:default', async (ctx) => {
+  await ctx.answerOnCallback({
+    // Новое сообщение, которое заменит то, где была нажата кнопка
+    message: { text: 'Вы выбрали цвет: default' },
+    // Короткое уведомление, которое увидит пользователь
+    notification: 'Цвет выбран',
+    // Отключить предпросмотр ссылок в сообщении
+    disable_link_preview: true,
+  });
+});
+```
+
+> ℹ️ В один диалог, групповой чат или канал можно отправлять не более двух ответов в секунду.
+> Подробности — в [официальной документации](https://dev.max.ru/docs-api/methods/POST/answers/).
