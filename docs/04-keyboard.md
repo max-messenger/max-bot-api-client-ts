@@ -51,6 +51,6 @@ button.chat(text: string, chatTitle: string, extra?: {
 
 #### OpenApp
 ```typescript
-button.openApp(text: string, webApp?: string, contactId?: number, payload?: string);
+button.openApp(text: string, webApp: string, contactId?: number, payload?: string);
 ```
 Добавляет кнопку для запуска мини-приложения. При нажатии на неё откроется окно с мини-приложением бота, ссылка на которого указана в параметре webApp.

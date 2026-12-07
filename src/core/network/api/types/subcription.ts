@@ -26,7 +26,6 @@ export type BotStartedUpdate = MakeUpdate<'bot_started', {
 export type BotStoppedUpdate = MakeUpdate<'bot_stopped', {
   chat_id: number;
   user: User;
-  payload?: string | null;
   user_locale?: string;
 }>;
 
@@ -100,7 +99,6 @@ export type MessageRemovedUpdate = MakeUpdate<'message_removed', {
   message_id: string;
   chat_id: number;
   user_id: number;
-  post_id: string | null;
 }>;
 
 export type CommentCreatedUpdate = MakeUpdate<'comment_created', {
