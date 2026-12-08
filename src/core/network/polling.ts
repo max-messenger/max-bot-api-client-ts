@@ -32,7 +32,7 @@ export class Polling {
 
         delayOnError = BASE_DELAY_MS;
 
-        this.marker = marker;
+        this.marker = marker ?? undefined;
         await Promise.all(updates.map(handleUpdate));
       } catch (err) {
         if (err instanceof Error) {

@@ -17,6 +17,8 @@ export type GetMessagesDTO = {
     message_ids?: string | null;
     from?: number;
     to?: number;
+    before?: number;
+    after?: number;
     count?: number;
   }
 };
@@ -81,7 +83,7 @@ export type PhotoAttachmentPayload = {
 }
 
 export type GetVideoInfoDTO = {
-  query: {
+  path: {
     video_token: string;
   }
 }
@@ -108,7 +110,8 @@ export type EditMessageResponse = ActionResponse;
 
 export type AnswerOnCallbackDTO = {
   query: {
-    callback_id: string
+    callback_id: string,
+    disable_link_preview?: boolean,
   },
   body: {
     message?: SendMessageDTO['body'] | null,

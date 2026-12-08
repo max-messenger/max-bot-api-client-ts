@@ -8,16 +8,16 @@ export type MessageTextFormat = 'markdown' | 'html'
 export type MessageSender = User;
 
 export type MessageRecipient = {
-  chat_id: number | null;
+  chat_id?: number | null;
   chat_type: ChatType;
-  user_id: number | null;
-  post_id: number | null;
+  user_id?: number | null;
+  post_id?: string | null;
 };
 
 export type MessageBody = {
   mid: string;
   seq: number;
-  text: string | null;
+  text?: string | null;
   attachments?: Attachment[] | null;
   markup?: MarkupElement[] | null;
 };

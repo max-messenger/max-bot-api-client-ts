@@ -1,6 +1,7 @@
 import { SubscriptionDTO } from '../modules';
+import { ChatAdminPermission } from './chat';
 import { Message } from './message';
-import { User, UserLocale } from './user';
+import { User } from './user';
 
 type MakeUpdate<Type extends string, Payload extends object> = {
   update_type: Type;
@@ -19,20 +20,28 @@ export type BotStartedUpdate = MakeUpdate<'bot_started', {
   chat_id: number;
   user: User;
   payload?: string | null;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type BotStoppedUpdate = MakeUpdate<'bot_stopped', {
   chat_id: number;
   user: User;
-  payload?: string | null;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type BotRemovedUpdate = MakeUpdate<'bot_removed', {
   chat_id: number;
   user: User;
   is_channel: boolean;
+}>;
+
+export type BotAdminPermissionsChangedUpdate = MakeUpdate<'bot_admin_permissions_changed', {
+  chat_id: number;
+  user_id: number;
+  bot_id: number;
+  is_channel: boolean;
+  is_admin: boolean;
+  permissions?: ChatAdminPermission[] | null;
 }>;
 
 export type ChatTitleChangedUpdate = MakeUpdate<'chat_title_changed', {
@@ -44,26 +53,26 @@ export type ChatTitleChangedUpdate = MakeUpdate<'chat_title_changed', {
 export type DialogClearedUpdate = MakeUpdate<'dialog_cleared', {
   chat_id: number;
   user: User;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type DialogMutedUpdate = MakeUpdate<'dialog_muted', {
   chat_id: number;
   user: User;
   muted_until: number;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type DialogUnmutedUpdate = MakeUpdate<'dialog_unmuted', {
   chat_id: number;
   user: User;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type DialogRemovedUpdate = MakeUpdate<'dialog_removed', {
   chat_id: number;
   user: User;
-  user_locale?: UserLocale;
+  user_locale?: string;
 }>;
 
 export type MessageCallbackUpdate = MakeUpdate<'message_callback', {
@@ -74,12 +83,12 @@ export type MessageCallbackUpdate = MakeUpdate<'message_callback', {
     user: User;
   }
   message?: Message | null;
-  user_locale?: UserLocale | null;
+  user_locale?: string | null;
 }>;
 
 export type MessageCreatedUpdate = MakeUpdate<'message_created', {
   message: Message;
-  user_locale?: UserLocale | null;
+  user_locale?: string | null;
 }>;
 
 export type MessageEditedUpdate = MakeUpdate<'message_edited', {
@@ -90,7 +99,6 @@ export type MessageRemovedUpdate = MakeUpdate<'message_removed', {
   message_id: string;
   chat_id: number;
   user_id: number;
-  post_id: string | null;
 }>;
 
 export type CommentCreatedUpdate = MakeUpdate<'comment_created', {
@@ -105,7 +113,7 @@ export type CommentRemovedUpdate = MakeUpdate<'comment_removed', {
   message_id: string;
   chat_id: number;
   user_id: number;
-  post_id: string | null;
+  post_id: string;
 }>;
 
 export type UserAddedUpdate = MakeUpdate<'user_added', {
@@ -118,7 +126,7 @@ export type UserAddedUpdate = MakeUpdate<'user_added', {
 export type UserRemovedUpdate = MakeUpdate<'user_removed', {
   chat_id: number;
   user: User;
-  admin_id?: number | null;
+  admin_id?: number;
   is_channel: boolean;
 }>;
 
@@ -127,6 +135,7 @@ export type Update =
   | BotStartedUpdate
   | BotStoppedUpdate
   | BotRemovedUpdate
+  | BotAdminPermissionsChangedUpdate
   | ChatTitleChangedUpdate
   | CommentCreatedUpdate
   | CommentEditedUpdate
@@ -144,6 +153,7 @@ export type Update =
 
 export type UpdateMap = {
   bot_added: BotAddedUpdate;
+  bot_admin_permissions_changed: BotAdminPermissionsChangedUpdate;
   bot_removed: BotRemovedUpdate;
   bot_started: BotStartedUpdate;
   bot_stopped: BotStoppedUpdate;

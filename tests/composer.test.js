@@ -208,3 +208,34 @@ test('command and hears ignore incomplete message_created updates', async () => 
   assert.equal(hearsCalls, 0);
   assert.equal(commandCalls, 0);
 });
+
+test('bot_admin_permissions_changed update is dispatched by name', async () => {
+  const composer = new Composer();
+  const seen = [];
+  composer.on('bot_admin_permissions_changed', (ctx) => {
+    seen.push(ctx.update);
+  });
+
+  const update = {
+    update_type: 'bot_admin_permissions_changed',
+    timestamp: 123,
+    chat_id: 10,
+    user_id: 20,
+    bot_id: 30,
+    is_channel: false,
+    is_admin: true,
+    permissions: ['read_all_messages', 'write'],
+  };
+  await composer.middleware()(new Context(update, {}), noop);
+  assert.deepEqual(seen, [update]);
+
+  // Соседний тип события не должен попадать в этот обработчик.
+  await composer.middleware()(new Context({
+    update_type: 'bot_added',
+    timestamp: 1,
+    chat_id: 10,
+    user: { user_id: 40 },
+    is_channel: false,
+  }, {}), noop);
+  assert.equal(seen.length, 1);
+});

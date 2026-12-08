@@ -88,7 +88,6 @@ export type AddChatAdminsDTO = {
   path: DefaultPath;
   body: {
     admins: ChatAdmin[]
-    marker?: number | null;
   }
 }
 

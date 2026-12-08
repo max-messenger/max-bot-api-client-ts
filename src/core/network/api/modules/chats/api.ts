@@ -108,10 +108,6 @@ export class ChatsApi extends BaseApi {
     });
   }
 
-  /**
-   * @deprecated Эндпоинт `POST /chats/{chat_id}/members` удалён из MAX Bot API 30 сентября 2026
-   * (ограничен с 9 сентября 2026) — см. https://dev.max.ru/docs-api.
-   */
   async addChatMembers(
     { chat_id, ...body }: FlattenReq<AddChatMembersDTO>,
   ): Promise<AddChatMembersResponse> {

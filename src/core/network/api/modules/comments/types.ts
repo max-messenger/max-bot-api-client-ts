@@ -1,12 +1,36 @@
 import {
   ActionResponse,
-  Message,
+  MarkupElement,
   MessageLinkType,
-  MessageTextFormat
+  MessageRecipient,
+  MessageSender,
+  MessageStat,
+  MessageTextFormat,
 } from '../../types';
 import type { FlattenReq } from '../types';
 
-export type CommentMessage = Pick<Message, 'sender' | 'timestamp' | 'link' | 'body' | 'recipient'>;
+export type CommentMessageBody = {
+  mid: string;
+  seq: number;
+  text: string | null;
+  markup?: MarkupElement[] | null;
+};
+
+export type CommentLinkedMessage = {
+  type: MessageLinkType;
+  sender?: MessageSender | null;
+  chat_id?: number;
+  message: CommentMessageBody;
+};
+
+export type CommentMessage = {
+  sender?: MessageSender | null;
+  recipient: MessageRecipient;
+  timestamp: number;
+  link?: CommentLinkedMessage | null;
+  body: CommentMessageBody;
+  stat?: MessageStat | null;
+};
 type CommentDTOPath = {
   messageId: string;
 };
@@ -55,13 +79,13 @@ export type SendCommentResponse = {
 };
 
 export type EditCommentDTO = {
+  path: CommentDTOPath,
   query: {
     comment_id: string;
-    message_id: string;
   },
   body: CommentDTOBody
 };
-export type EditCommentExtra = Omit<FlattenReq<EditCommentDTO>, 'message_id' | 'text' | 'comment_id'>;
+export type EditCommentExtra = Omit<FlattenReq<EditCommentDTO>, 'messageId' | 'text' | 'comment_id'>;
 export type EditCommentResponse = ActionResponse;
 
 export type DeleteCommentDTO = {

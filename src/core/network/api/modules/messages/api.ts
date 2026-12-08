@@ -93,15 +93,15 @@ export class MessagesApi extends BaseApi {
     });
   };
 
-  getVideoInfo = async ({ ...query }: FlattenReq<GetVideoInfoDTO>): Promise<GetVideoInfoResponse> => {
+  getVideoInfo = async ({ video_token }: FlattenReq<GetVideoInfoDTO>): Promise<GetVideoInfoResponse> => {
     return this._get('videos/{video_token}', {
-      query,
+      path: { video_token },
     });
   };
 
-  answerOnCallback = async ({ callback_id, ...body }: FlattenReq<AnswerOnCallbackDTO>) => {
+  answerOnCallback = async ({ callback_id, disable_link_preview, ...body }: FlattenReq<AnswerOnCallbackDTO>) => {
     return this._post('answers', {
-      query: { callback_id },
+      query: { callback_id, disable_link_preview },
       body,
     });
   };

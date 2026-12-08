@@ -1,7 +1,6 @@
 import { NullableObject } from '../../../types';
 
 import { Button } from './keyboard';
-import { User } from './user';
 
 type MediaAttachmentRequestPayload = {
   token?: string;
@@ -35,9 +34,10 @@ export type FileAttachmentRequest = {
 export type ContactAttachmentRequest = {
   type: 'contact';
   payload: {
-    vcf_info: string;
-    max_info: User;
-    hash: string;
+    name?: string | null;
+    contact_id?: number | null;
+    vcf_info?: string | null;
+    vcf_phone?: string | null;
   }
 };
 
@@ -71,7 +71,7 @@ export type ShareAttachmentRequest = {
 export type PhotoAttachmentRequestPayload = {
   url?: string | null;
   token?: string | null;
-  photos?: Record<string, string> | null;
+  photos?: Record<string, { token: string }> | null;
 };
 
 export type AttachmentRequest =
