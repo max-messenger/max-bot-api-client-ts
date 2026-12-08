@@ -32,7 +32,7 @@ export type SubscriptionDTO = {
   url: string;
   // Unix timestamp в миллисекундах, когда была создана подписка
   time: number;
-  update_types?: UpdateType[] | null;
+  update_types?: string[] | null;
 }
 
 export type UnsubscribeFromUpdatesDTO = {

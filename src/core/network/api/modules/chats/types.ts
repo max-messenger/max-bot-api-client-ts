@@ -93,8 +93,6 @@ export type AddChatAdminsDTO = {
 
 export type AddChatAdminsResponse = ActionResponse;
 
-export type AddChatAdminsExtra = Omit<FlattenReq<AddChatAdminsDTO>, 'chat_id' | 'admins' | 'signal'>
-
 export type DeleteAdminChatMemberDTO = {
   path: DefaultPath & {
     user_id: number;
@@ -129,7 +127,7 @@ export type AddChatMembersDTO = {
 };
 
 type FailedUserDetails = {
-  error_code: 'add.participant.privacy' | 'add.participant.not.found',
+  error_code: string,
   user_ids: number[];
 }
 

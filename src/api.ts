@@ -12,7 +12,6 @@ import type {
 } from './core/network/api';
 import { ChatAdmin, GetMessagesExtra, RawApi, SenderAction } from './core/network/api';
 import {
-  AddChatAdminsExtra,
   EditChatExtra,
   EditCommentExtra,
   GetChatMembersExtra,
@@ -141,12 +140,8 @@ export class Api {
     return this.raw.chats.getChatAdmins({ chat_id: chatId });
   };
 
-  addChatAdmins = async (
-    chatId: number,
-    admins: ChatAdmin[],
-    extra?: AddChatAdminsExtra
-  ) => {
-    return this.raw.chats.addChatAdmins({ chat_id: chatId, admins, ...extra });
+  addChatAdmins = async (chatId: number, admins: ChatAdmin[]) => {
+    return this.raw.chats.addChatAdmins({ chat_id: chatId, admins });
   }
 
   removeChatAdmin = async (chatId: number, userId: number) => {

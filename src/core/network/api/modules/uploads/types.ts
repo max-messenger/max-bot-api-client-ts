@@ -8,5 +8,5 @@ export type GetUploadUrlDTO = {
 
 export type GetUploadUrlResponse = {
   url: string,
-  token?: string,
+  token?: string | null,
 };
