@@ -8,7 +8,8 @@ type MediaAttachmentRequestPayload = {
 
 export type ImageAttachmentRequest = {
   type: 'image';
-  payload: MediaAttachmentRequestPayload & {
+  payload: {
+    token?: string | null;
     url?: string | null;
     photos?: {
       [key: string]: { token: string }

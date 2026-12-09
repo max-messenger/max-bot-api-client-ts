@@ -217,3 +217,55 @@ test('query parameters keep false values and drop only null and undefined', asyn
 
   assert.equal(calls[0][0], 'https://example.test/api/chats/123?notify=false');
 });
+
+test('query parameters drop empty strings but keep false and zero', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const client = createClient('token', {
+    baseUrl: 'https://example.test/api/',
+    fetch: customFetch,
+  });
+
+  await client.call({
+    method: 'messages',
+    options: {
+      method: 'GET',
+      query: { types: '', count: 0, enabled: false },
+    },
+  });
+
+  assert.equal(calls[0][0], 'https://example.test/api/messages?count=0&enabled=false');
+});
+
+test('addChatAdmins sends only admins in the request body', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const bot = new Bot('token', {
+    clientOptions: {
+      baseUrl: 'https://example.test/api/',
+      fetch: customFetch,
+    },
+  });
+
+  await bot.api.addChatAdmins(1, [{ user_id: 34, permissions: ['write'] }]);
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'https://example.test/api/chats/1/members/admins');
+  assert.deepEqual(JSON.parse(calls[0][1].body), {
+    admins: [{ user_id: 34, permissions: ['write'] }],
+  });
+});

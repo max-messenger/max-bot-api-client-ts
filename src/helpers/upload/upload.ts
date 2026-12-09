@@ -107,7 +107,7 @@ export class Upload {
       if ('stream' in file) {
         return await this.uploadFromStream<Res>({
           file,
-          token,
+          token: token ?? undefined,
           uploadUrl,
           abortController: uploadController,
           onUploadProgress: options?.onUploadProgress,
@@ -116,7 +116,7 @@ export class Upload {
 
       return await this.uploadFromBuffer<Res>({
         file,
-        token,
+        token: token ?? undefined,
         uploadUrl,
         abortController: uploadController,
         onUploadProgress: options?.onUploadProgress,

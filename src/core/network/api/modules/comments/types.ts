@@ -12,7 +12,7 @@ import type { FlattenReq } from '../types';
 export type CommentMessageBody = {
   mid: string;
   seq: number;
-  text: string | null;
+  text?: string | null;
   markup?: MarkupElement[] | null;
 };
 

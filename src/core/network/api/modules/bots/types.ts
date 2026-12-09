@@ -9,5 +9,5 @@ export type EditMyCommandsDTO = {
 };
 
 export type EditMyCommandsResponse = {
-  commands: BotCommand[]
+  commands?: BotCommand[] | null;
 };

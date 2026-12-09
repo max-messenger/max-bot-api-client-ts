@@ -18,7 +18,6 @@ import {
 } from './network/api';
 
 import {
-  AddChatAdminsExtra,
   EditChatExtra,
   GetChatMembersExtra,
   GetCommentsExtra, PinMessageExtra,
@@ -47,7 +46,7 @@ type GetChatId<U extends Update> =
       : U extends MessageCallbackUpdate
         ? number | null | undefined
         : U extends { message: Message }
-          ? number | null
+          ? number | null | undefined
           : undefined;
 
 type GetChat<U extends Update> =
@@ -257,12 +256,9 @@ export class Context<U extends Update = Update> {
     return this.api.getChatAdmins(this.chatId);
   }
 
-  async addChatAdmins(
-    admins: ChatAdmin[],
-    extra?: AddChatAdminsExtra
-  ) {
+  async addChatAdmins(admins: ChatAdmin[]) {
     this.assert(this.chatId, 'addChatAdmins');
-    return this.api.addChatAdmins(this.chatId, admins, extra);
+    return this.api.addChatAdmins(this.chatId, admins);
   }
 
   async removeChatAdmin(userId: number) {
