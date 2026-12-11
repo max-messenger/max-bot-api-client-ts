@@ -5,6 +5,7 @@ export type ErrorCode = KnownErrorCodes | (string & {});
 export type ErrorResponse = {
   code: ErrorCode;
   message: string;
+  error?: string;
 };
 
 export class MaxError extends Error {
@@ -21,5 +22,9 @@ export class MaxError extends Error {
 
   get description() {
     return this.response.message;
+  }
+
+  get error() {
+    return this.response.error;
   }
 }

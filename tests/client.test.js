@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
-const { Bot } = require('../dist');
+const { Bot, MaxError } = require('../dist');
 const { createClient } = require('../dist/core/network/api');
 
 test('createClient uses custom fetch from client options', async () => {
@@ -218,7 +218,7 @@ test('query parameters keep false values and drop only null and undefined', asyn
   assert.equal(calls[0][0], 'https://example.test/api/chats/123?notify=false');
 });
 
-test('query parameters drop empty strings but keep false and zero', async () => {
+test('query parameters keep false, zero and empty strings', async () => {
   const calls = [];
   const customFetch = async (...args) => {
     calls.push(args);
@@ -237,11 +237,85 @@ test('query parameters drop empty strings but keep false and zero', async () => 
     method: 'messages',
     options: {
       method: 'GET',
-      query: { types: '', count: 0, enabled: false },
+      query: { count: 0, enabled: false, note: '' },
     },
   });
 
-  assert.equal(calls[0][0], 'https://example.test/api/messages?count=0&enabled=false');
+  assert.equal(calls[0][0], 'https://example.test/api/messages?count=0&enabled=false&note=');
+});
+
+test('getUpdates omits the types filter when no types are requested', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response(JSON.stringify({ updates: [], marker: 1 }), {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const bot = new Bot('token', {
+    clientOptions: {
+      baseUrl: 'https://example.test/api/',
+      fetch: customFetch,
+    },
+  });
+
+  await bot.api.getUpdates();
+
+  assert.equal(calls[0][0], 'https://example.test/api/updates');
+
+  await bot.api.getUpdates(['message_created', 'message_edited']);
+  assert.equal(calls[1][0], 'https://example.test/api/updates?types=message_created%2Cmessage_edited');
+});
+
+test('HTTP 401 keeps server-provided code, message and error', async () => {
+  const customFetch = async () => new Response(JSON.stringify({
+    code: 'fixture.original',
+    message: 'fixture message',
+    error: 'fixture detail',
+  }), {
+    status: 401,
+    headers: { 'content-type': 'application/json' },
+  });
+
+  const bot = new Bot('token', {
+    clientOptions: {
+      baseUrl: 'https://example.test/api/',
+      fetch: customFetch,
+    },
+  });
+
+  await assert.rejects(bot.api.getMyInfo(), (err) => {
+    assert.ok(err instanceof MaxError);
+    assert.equal(err.status, 401);
+    assert.equal(err.code, 'fixture.original');
+    assert.equal(err.description, 'fixture message');
+    assert.equal(err.error, 'fixture detail');
+    return true;
+  });
+});
+
+test('empty token is rejected before the request with verify.token', async () => {
+  const calls = [];
+  const customFetch = async (...args) => {
+    calls.push(args);
+    return new Response('{}', {
+      headers: { 'content-type': 'application/json' },
+      status: 200,
+    });
+  };
+
+  const client = createClient('', {
+    baseUrl: 'https://example.test/api/',
+    fetch: customFetch,
+  });
+
+  const result = await client.call({ method: 'me', options: { method: 'GET' } });
+
+  assert.equal(calls.length, 0);
+  assert.equal(result.status, 401);
+  assert.equal(result.data.code, 'verify.token');
 });
 
 test('addChatAdmins sends only admins in the request body', async () => {
