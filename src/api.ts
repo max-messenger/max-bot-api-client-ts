@@ -174,8 +174,9 @@ export class Api {
     types: MaybeArray<UpdateType> = [],
     extra: Omit<FlattenReq<GetUpdatesDTO>, 'types'> = {},
   ) => {
+    const typesQuery = Array.isArray(types) ? types.join(',') : types;
     return this.raw.subscriptions.getUpdates({
-      types: Array.isArray(types) ? types.join(',') : types,
+      types: typesQuery === '' ? undefined : typesQuery,
       ...extra,
     });
   };

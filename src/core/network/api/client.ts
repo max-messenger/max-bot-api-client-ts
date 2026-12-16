@@ -72,7 +72,7 @@ export const createClient = (token: string, options: ClientOptions = {}) => {
 
     Object.keys(callOptions.query ?? {}).forEach((param) => {
       const value = callOptions.query?.[param];
-      if (value === null || value === undefined || value === '') return;
+      if (value === null || value === undefined) return;
       url.searchParams.set(param, value.toString());
     });
 
@@ -83,16 +83,6 @@ export const createClient = (token: string, options: ClientOptions = {}) => {
     }
 
     const res = await fetchFn(url.href, init);
-
-    if (res.status === 401) {
-      return {
-        status: 401,
-        data: {
-          code: 'verify.token',
-          message: 'Invalid access_token',
-        },
-      };
-    }
 
     return getJsonResponse(res);
   };
