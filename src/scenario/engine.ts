@@ -72,6 +72,21 @@ export class ScenarioEngine<
     return this;
   }
 
+  /** Сообщает, зарегистрирован ли сценарий с таким id. */
+  has(id: string) {
+    return this.definitions.has(id);
+  }
+
+  /** Возвращает зарегистрированное определение сценария. */
+  get(id: string): ScenarioDefinition<C, object, string> | undefined {
+    return this.definitions.get(id) as unknown as ScenarioDefinition<C, object, string> | undefined;
+  }
+
+  /** Список id зарегистрированных сценариев. */
+  ids(): string[] {
+    return [...this.definitions.keys()];
+  }
+
   middleware(): MiddlewareFn<C> {
     const controller = this.controllerMiddleware();
     const intercept = this.interceptMiddleware();
@@ -117,49 +132,67 @@ export class ScenarioEngine<
   }
 
   private controller(ctx: C): ScenarioController<C> {
-    return {
+    const controller: ScenarioController<C> = {
       get active() {
         return ctx.session?.scenario !== undefined;
       },
       get current() {
         return ctx.session?.scenario?.id;
       },
-      start: async <Data extends object, Step extends string>(
-        definition: ScenarioDefinition<C, Data, Step>,
-        data?: Data,
-      ) => {
-        const session = this.requireSession(ctx);
-        const candidate = definition as unknown as StoredDefinition<C>;
-        const registered = this.definitions.get(definition.id);
+      start: async (definition, data) => {
+        await this.startDefinition(ctx, definition as unknown as StoredDefinition<C>, data);
+      },
+      startById: async (id, data) => {
+        const registered = this.definitions.get(id);
         if (registered === undefined) {
-          this.register(definition);
-        } else if (registered !== candidate) {
-          throw new TypeError(`Scenario "${definition.id}" uses another definition`);
+          throw new Error(`Scenario "${id}" is not registered`);
         }
-        if (session.scenario !== undefined) {
-          throw new Error(`Scenario "${session.scenario.id}" is already active`);
-        }
-
-        const initialData = data ?? await definition.createData?.(ctx);
-        if (initialData === undefined) {
-          throw new TypeError(`Scenario "${definition.id}" requires initial data`);
-        }
-        // Сохраняем начальное состояние до выполнения, чтобы первый шаг можно было повторить.
-        session.scenario = {
-          id: definition.id,
-          step: definition.initialStep,
-          data: initialData,
-          expiresAt: this.deadline(candidate),
-        };
-        await this.execute(ctx);
+        await this.startDefinition(ctx, registered, data);
       },
-      cancel: () => {
-        const state = ctx.session?.scenario;
-        if (state === undefined) return false;
-        delete ctx.session?.scenario;
-        return true;
+      switchTo: async (id, data) => {
+        this.cancel(ctx);
+        await controller.startById(id, data);
       },
+      cancel: () => this.cancel(ctx),
     };
+    return controller;
+  }
+
+  private async startDefinition(
+    ctx: C,
+    definition: StoredDefinition<C>,
+    data?: object,
+  ) {
+    const session = this.requireSession(ctx);
+    const registered = this.definitions.get(definition.id);
+    if (registered === undefined) {
+      this.register(definition as unknown as ScenarioDefinition<C, object, string>);
+    } else if (registered !== definition) {
+      throw new TypeError(`Scenario "${definition.id}" uses another definition`);
+    }
+    if (session.scenario !== undefined) {
+      throw new Error(`Scenario "${session.scenario.id}" is already active`);
+    }
+
+    const initialData = data ?? await definition.createData?.(ctx);
+    if (initialData === undefined) {
+      throw new TypeError(`Scenario "${definition.id}" requires initial data`);
+    }
+    // Сохраняем начальное состояние до выполнения, чтобы первый шаг можно было повторить.
+    session.scenario = {
+      id: definition.id,
+      step: definition.initialStep,
+      data: initialData,
+      expiresAt: this.deadline(definition),
+    };
+    await this.execute(ctx);
+  }
+
+  private cancel(ctx: C): boolean {
+    const state = ctx.session?.scenario;
+    if (state === undefined) return false;
+    delete ctx.session?.scenario;
+    return true;
   }
 
   private async execute(ctx: C) {
@@ -195,6 +228,10 @@ export class ScenarioEngine<
     result: ScenarioTransition<object, string>,
   ) {
     const target = session;
+    if (target.scenario !== state) {
+      // Шаг переключил сценарий через switchTo/startById — его переход применять нельзя.
+      return;
+    }
     if (result === undefined || result === null || typeof result !== 'object') {
       throw new TypeError('Scenario step must return a transition');
     }

@@ -64,6 +64,10 @@ export interface ScenarioController<C extends Context> {
     definition: ScenarioDefinition<C, Data, Step>,
     data?: Data,
   ): Promise<void>;
+  /** Запускает сценарий, зарегистрированный в движке, по его id. */
+  startById(id: string, data?: object): Promise<void>;
+  /** Отменяет активный сценарий (если есть) и запускает сценарий по id. */
+  switchTo(id: string, data?: object): Promise<void>;
   /** Удаляет активный сценарий и сообщает, был ли он запущен. */
   cancel(): boolean;
 }
